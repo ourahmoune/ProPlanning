@@ -1,7 +1,7 @@
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Api, errorMessage } from '../core/api';
-import { View, addDays, today, visibleDays } from '../core/dates';
+import { View, addDays, clipToDay, today, visibleDays } from '../core/dates';
 import { Directory } from '../core/directory';
 import { Draft, Shift } from '../core/models';
 import { Modal } from '../ui/modal';
@@ -106,7 +106,8 @@ export class PlanningPage {
     const employeeRow = (id: string) => ({
       id, label: this.dir.employeeName(id), detail: this.dir.typeName(this.dir.employee(id)?.typeId),
     });
-    const scheduled = new Set(this.shifts().map((s) => s[this.rowKey()]));
+    const shown = this.shifts().filter((s) => this.view() !== 'day' || clipToDay(s, this.anchor()));
+    const scheduled = new Set(shown.map((s) => s[this.rowKey()]));
     if (this.mode() === 'employee') {
       if (this.selected()) return [employeeRow(this.selected())];
       return [...new Set([...this.dir.employees().map((e) => e.id), ...scheduled])].map(employeeRow);

@@ -11,7 +11,7 @@ import { Session } from '../core/session';
   template: `
     <main class="auth">
       <p class="brand">ProPlanning</p>
-      <h1>Connexion</h1>
+      <h1>sfeqdf</h1>
       <form (ngSubmit)="submit()">
         <label>E-mail <input type="email" name="email" autocomplete="username" required [(ngModel)]="form.email" /></label>
         <label>Mot de passe <input type="password" name="password" autocomplete="current-password" required [(ngModel)]="form.password" /></label>
