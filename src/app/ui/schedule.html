@@ -1,0 +1,116 @@
+<ng-template #chip let-s>
+  <button type="button" class="chip" [style.--c]="color()(s)" [disabled]="!editable()" (click)="edit.emit(s)">
+    <span class="time">{{ hours(s) }}</span>
+    @if (label()(s); as text) { <span>{{ text }}</span> }
+    @if (s.note) { <span class="note">{{ s.note }}</span> }
+  </button>
+</ng-template>
+
+@switch (view()) {
+  @case ('day') {
+    <div class="scroll">
+      <div class="timeline">
+        <div class="row head">
+          <span></span>
+          <div class="track">
+            @for (t of ticks; track t) { <span class="tick" [style.left.%]="t / 0.24">{{ t }} h</span> }
+          </div>
+        </div>
+        @for (r of rows(); track r.id) {
+          @let items = bars(r.id);
+          <div class="row">
+            <div class="who"><strong>{{ r.label }}</strong><small>{{ r.detail }}</small></div>
+            <div class="track lined" [style.height.rem]="laneCount(items) * 3 + 0.5">
+              @for (b of items; track b.shift.id) {
+                <button type="button" class="chip bar" [style.--c]="color()(b.shift)" [style.left.%]="b.left"
+                  [style.width.%]="b.width" [style.top.rem]="b.lane * 3 + 0.25" [disabled]="!editable()"
+                  [title]="hours(b.shift) + ' ' + label()(b.shift)" (click)="edit.emit(b.shift)">
+                  <span class="time">{{ hours(b.shift) }}</span><span>{{ label()(b.shift) }}</span>
+                </button>
+              }
+            </div>
+          </div>
+        }
+      </div>
+    </div>
+  }
+  @case ('week') {
+    @if (rows().length === 1) {
+      <div class="cards">
+        @for (d of days(); track d) {
+          <section [class.today]="isToday(d)">
+            <h3>{{ weekday(d) }} <b>{{ dayNumber(d) }}</b></h3>
+            @for (s of cell(d); track s.id) {
+              <ng-container [ngTemplateOutlet]="chip" [ngTemplateOutletContext]="{ $implicit: s }" />
+            } @empty { <p class="free">Libre</p> }
+            @if (editable()) {
+              <button type="button" class="plus" [attr.aria-label]="'Ajouter un créneau le ' + longDate(d)"
+                (click)="add.emit({ date: d, rowId: rows()[0].id })">+</button>
+            }
+          </section>
+        }
+      </div>
+    } @else {
+      <div class="scroll">
+        <table>
+          <thead>
+            <tr>
+              <td></td>
+              @for (d of days(); track d) {
+                <th scope="col" [class.today]="isToday(d)">
+                  <button type="button" class="day" (click)="pickDay.emit(d)" [attr.aria-label]="'Voir le ' + longDate(d)">
+                    {{ weekday(d) }} <b>{{ dayNumber(d) }}</b>
+                  </button>
+                </th>
+              }
+            </tr>
+          </thead>
+          <tbody>
+            @for (r of rows(); track r.id) {
+              <tr>
+                <th scope="row"><strong>{{ r.label }}</strong><small>{{ r.detail }}</small></th>
+                @for (d of days(); track d) {
+                  <td [class.today]="isToday(d)">
+                    @for (s of cell(d, r.id); track s.id) {
+                      <ng-container [ngTemplateOutlet]="chip" [ngTemplateOutletContext]="{ $implicit: s }" />
+                    }
+                    @if (editable()) {
+                      <button type="button" class="plus" [attr.aria-label]="'Ajouter : ' + r.label + ', ' + longDate(d)"
+                        (click)="add.emit({ date: d, rowId: r.id })">+</button>
+                    }
+                  </td>
+                }
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  }
+  @case ('month') {
+    <div class="scroll">
+      <div class="month">
+        @for (d of days().slice(0, 7); track d) { <div class="name">{{ weekday(d) }}</div> }
+        @for (d of days(); track d) {
+          <section [class.out]="!inMonth(d)" [class.today]="isToday(d)">
+            <header>
+              <button type="button" class="day" (click)="pickDay.emit(d)" [attr.aria-label]="'Voir le ' + longDate(d)">
+                <b>{{ dayNumber(d) }}</b>
+              </button>
+              @if (editable()) {
+                <button type="button" class="plus" [attr.aria-label]="'Ajouter un créneau le ' + longDate(d)"
+                  (click)="add.emit({ date: d, rowId: null })">+</button>
+              }
+            </header>
+            @for (s of cell(d).slice(0, 4); track s.id) {
+              <ng-container [ngTemplateOutlet]="chip" [ngTemplateOutletContext]="{ $implicit: s }" />
+            }
+            @if (cell(d).length > 4) {
+              <button type="button" class="more" (click)="pickDay.emit(d)">+ {{ cell(d).length - 4 }} autres</button>
+            }
+          </section>
+        }
+      </div>
+    </div>
+  }
+}
