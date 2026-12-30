@@ -22,3 +22,4 @@ Comptes de démonstration (`npm start`), mot de passe `demo` : `responsable@demo
 - `src/app/pages` : une page par fichier
 - `src/app/ui` : composants partagés, dont le planning jour / semaine / mois
 - `src/app/mock` : backend simulé, chargé seulement en développement
+# ProPlanning FrontEnd
